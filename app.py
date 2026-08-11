@@ -44,29 +44,35 @@ def get_route_form_data(all_classes):
     length_text = request.form["length_km"].strip()
     description = request.form["description"].strip()
 
-    error_message = None
+    error_messages = []
     length_km = None
     if not name or len(name) > 100:
-        error_message = "Reitin nimen tulee olla 1–100 merkkiä pitkä"
-    elif not area or len(area) > 100:
-        error_message = "Alueen tulee olla 1–100 merkkiä pitkä"
-    elif not start_point or len(start_point) > 100:
-        error_message = "Lähtöpaikan tulee olla 1–100 merkkiä pitkä"
-    elif not re.fullmatch(r"[0-9]{1,4}([.][0-9]{1,2})?", length_text):
-        error_message = "Anna pituus kilometreinä, esimerkiksi 5.5"
+        error_messages.append("Reitin nimen tulee olla 1–100 merkkiä pitkä")
+    if not area or len(area) > 100:
+        error_messages.append("Alueen tulee olla 1–100 merkkiä pitkä")
+    if not start_point or len(start_point) > 100:
+        error_messages.append(
+            "Lähtöpaikan tulee olla 1–100 merkkiä pitkä"
+        )
+    if not re.fullmatch(r"[0-9]{1,4}([.][0-9]{1,2})?", length_text):
+        error_messages.append("Anna pituus kilometreinä, esimerkiksi 5.5")
     else:
         length_km = float(length_text)
         if length_km <= 0 or length_km > 1000:
-            error_message = "Pituuden tulee olla yli 0 ja enintään 1000 kilometriä"
+            error_messages.append(
+                "Pituuden tulee olla yli 0 ja enintään 1000 kilometriä"
+            )
 
-    if not error_message and (not description or len(description) > 5000):
-        error_message = "Kuvauksen tulee olla 1–5000 merkkiä pitkä"
+    if not description or len(description) > 5000:
+        error_messages.append("Kuvauksen tulee olla 1–5000 merkkiä pitkä")
 
     selected_classes = request.form.getlist("classes")
     class_ids = None
-    if not error_message and len(selected_classes) != len(all_classes):
-        error_message = "Valitse yksi vaihtoehto jokaisesta luokittelusta"
-    elif not error_message:
+    if len(selected_classes) != len(all_classes):
+        error_messages.append(
+            "Valitse yksi vaihtoehto jokaisesta luokittelusta"
+        )
+    else:
         valid_classes = {}
         for class_title, options in all_classes.items():
             for option in options:
@@ -82,10 +88,6 @@ def get_route_form_data(all_classes):
             abort(403)
         class_ids = [int(entry) for entry in selected_classes]
 
-    if error_message:
-        flash("VIRHE: " + error_message)
-        return None
-
     data = {
         "name": name,
         "area": area,
@@ -93,7 +95,7 @@ def get_route_form_data(all_classes):
         "length_km": length_km,
         "description": description
     }
-    return data, class_ids
+    return data, class_ids, error_messages
 
 
 def render_route_page(route, filled_report=None, report_errors=None):
@@ -171,7 +173,8 @@ def new_route():
     require_login()
     all_classes = routes.get_all_classes()
     return render_template("new_route.html", filled={},
-                           classes=all_classes, selected_class_ids=[])
+                           classes=all_classes, selected_class_ids=[],
+                           errors=[])
 
 
 @app.route("/create_route", methods=["POST"])
@@ -180,16 +183,16 @@ def create_route():
     check_csrf()
 
     all_classes = routes.get_all_classes()
-    form_data = get_route_form_data(all_classes)
-    if not form_data:
+    data, class_ids, error_messages = get_route_form_data(all_classes)
+    if error_messages:
         return render_template(
             "new_route.html",
             filled=request.form,
             classes=all_classes,
-            selected_class_ids=get_selected_class_ids()
+            selected_class_ids=get_selected_class_ids(),
+            errors=error_messages
         )
 
-    data, class_ids = form_data
     route_id = routes.add_route(data, session["user_id"], class_ids)
     flash("Reitti lisättiin")
     return redirect("/route/" + str(route_id))
@@ -208,7 +211,8 @@ def edit_route(route_id):
     selected_class_ids = routes.get_class_ids(route_id)
     return render_template("edit_route.html", route_id=route_id,
                            filled=route, classes=all_classes,
-                           selected_class_ids=selected_class_ids)
+                           selected_class_ids=selected_class_ids,
+                           errors=[])
 
 
 @app.route("/update_route", methods=["POST"])
@@ -224,17 +228,17 @@ def update_route():
         abort(403)
 
     all_classes = routes.get_all_classes()
-    form_data = get_route_form_data(all_classes)
-    if not form_data:
+    data, class_ids, error_messages = get_route_form_data(all_classes)
+    if error_messages:
         return render_template(
             "edit_route.html",
             route_id=route_id,
             filled=request.form,
             classes=all_classes,
-            selected_class_ids=get_selected_class_ids()
+            selected_class_ids=get_selected_class_ids(),
+            errors=error_messages
         )
 
-    data, class_ids = form_data
     routes.update_route(route_id, data, class_ids)
     flash("Reitin tiedot päivitettiin")
     return redirect("/route/" + str(route_id))

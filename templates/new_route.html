@@ -5,6 +5,17 @@
 {% block content %}
 <h2>Lisää reitti</h2>
 
+{% if errors %}
+<div class="error">
+  <p><strong>Korjaa seuraavat tiedot:</strong></p>
+  <ul>
+    {% for error in errors %}
+    <li>{{ error }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 <form action="/create_route" method="post">
   <p>
     <label for="name">Reitin nimi</label><br />
