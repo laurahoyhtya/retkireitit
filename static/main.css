@@ -71,6 +71,17 @@ a {
   background-color: #e5f2e9;
 }
 
+.error {
+  padding: 0.7em;
+  border: 1px solid #9b3b3b;
+  background-color: #f9e6e6;
+}
+
+.error p,
+.error ul {
+  margin: 0.3em 0;
+}
+
 label,
 dt {
   font-weight: bold;

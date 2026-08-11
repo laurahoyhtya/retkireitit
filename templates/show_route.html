@@ -64,9 +64,20 @@
 {% endfor %}
 
 {% if session.user_id %}
-<h3>Lisää retkiraportti</h3>
+<h3 id="report-form">Lisää retkiraportti</h3>
 
-<form action="/create_report" method="post">
+{% if report_errors %}
+<div class="error">
+  <p><strong>Korjaa seuraavat tiedot:</strong></p>
+  <ul>
+    {% for error in report_errors %}
+    <li>{{ error }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form action="/create_report#report-form" method="post">
   <p>
     <label for="rating">Arvosana</label><br />
     <select id="rating" name="rating" required>

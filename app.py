@@ -96,14 +96,15 @@ def get_route_form_data(all_classes):
     return data, class_ids
 
 
-def render_route_page(route, filled_report=None):
+def render_route_page(route, filled_report=None, report_errors=None):
     route_classes = routes.get_classes(route["id"])
     route_reports = reports.get_reports(route["id"])
     return render_template("show_route.html", route=route,
                            classes=route_classes,
                            reports=route_reports,
                            conditions=REPORT_CONDITIONS,
-                           filled_report=filled_report or {})
+                           filled_report=filled_report or {},
+                           report_errors=report_errors or [])
 
 
 @app.template_filter()
@@ -274,17 +275,20 @@ def create_report():
     trail_condition = request.form["trail_condition"]
     content = request.form["content"].strip()
 
-    error_message = None
+    error_messages = []
     if not re.fullmatch(r"[1-5]", rating_text):
-        error_message = "Anna arvosana väliltä 1–5"
-    elif trail_condition not in REPORT_CONDITIONS:
-        error_message = "Valitse reitin kunto annetuista vaihtoehdoista"
-    elif len(content) > 2000:
-        error_message = "Raportin havaintojen tulee olla enintään 2000 merkkiä pitkät"
+        error_messages.append("Anna arvosana väliltä 1–5")
+    if trail_condition not in REPORT_CONDITIONS:
+        error_messages.append(
+            "Valitse reitin kunto annetuista vaihtoehdoista"
+        )
+    if len(content) > 2000:
+        error_messages.append(
+            "Raportin havaintojen tulee olla enintään 2000 merkkiä pitkät"
+        )
 
-    if error_message:
-        flash("VIRHE: " + error_message)
-        return render_route_page(route, request.form)
+    if error_messages:
+        return render_route_page(route, request.form, error_messages)
 
     reports.add_report(route_id, session["user_id"], int(rating_text),
                        trail_condition, content)
