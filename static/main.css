@@ -82,6 +82,10 @@ a {
   margin: 0.3em 0;
 }
 
+.help {
+  color: #52615a;
+}
+
 label,
 dt {
   font-weight: bold;

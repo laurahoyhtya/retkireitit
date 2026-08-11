@@ -38,9 +38,14 @@
            value="{{ filled.length_km }}" min="0.1" max="1000" step="0.1" required />
   </p>
   <p>
-    <label for="description">Reitin kuvaus</label><br />
+    <label for="description">Reitin kulku ja kuvaus</label><br />
+    <span id="description-help" class="help">
+      Kuvaile reitin kulku esimerkiksi polkujen, katujen, risteysten tai
+      maamerkkien avulla.
+    </span><br />
     <textarea id="description" name="description" rows="8" cols="50"
-              maxlength="5000" required>{{ filled.description }}</textarea>
+              maxlength="5000" aria-describedby="description-help"
+              required>{{ filled.description }}</textarea>
   </p>
   {% for class_title, options in classes.items() %}
   <p>
