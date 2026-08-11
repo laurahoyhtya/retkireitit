@@ -113,6 +113,24 @@ def show_lines(content):
     return markupsafe.Markup(content)
 
 
+@app.errorhandler(403)
+def forbidden(_error):
+    return render_template(
+        "error.html",
+        title="Pääsy kielletty",
+        message="Sinulla ei ole oikeutta tähän toimintoon."
+    ), 403
+
+
+@app.errorhandler(404)
+def not_found(_error):
+    return render_template(
+        "error.html",
+        title="Sivua ei löytynyt",
+        message="Pyytämääsi sivua tai kohdetta ei löytynyt."
+    ), 404
+
+
 @app.route("/")
 def index():
     all_routes = routes.get_routes()
