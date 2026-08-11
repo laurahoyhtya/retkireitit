@@ -323,32 +323,38 @@ def remove_report(report_id):
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "GET":
-        return render_template("register.html", filled={})
+        return render_template("register.html", filled={}, errors=[])
 
     username = request.form["username"].strip()
     password1 = request.form["password1"]
     password2 = request.form["password2"]
 
+    error_messages = []
     username_chars = username.replace("_", "")
     if not 3 <= len(username) <= 16 or not username_chars.isalnum():
-        flash("VIRHE: Tunnuksessa tulee olla 3–16 kirjainta, numeroa tai alaviivaa")
-        return render_template("register.html",
-                               filled={"username": username})
+        error_messages.append(
+            "Tunnuksessa tulee olla 3–16 kirjainta, numeroa tai alaviivaa"
+        )
     if not 8 <= len(password1) <= 100:
-        flash("VIRHE: Salasanan tulee olla 8–100 merkkiä pitkä")
-        return render_template("register.html",
-                               filled={"username": username})
+        error_messages.append("Salasanan tulee olla 8–100 merkkiä pitkä")
     if password1 != password2:
-        flash("VIRHE: Salasanat eivät ole samat")
-        return render_template("register.html",
-                               filled={"username": username})
+        error_messages.append("Salasanat eivät ole samat")
+
+    if error_messages:
+        return render_template(
+            "register.html",
+            filled={"username": username},
+            errors=error_messages
+        )
 
     try:
         users.create_user(username, password1)
     except sqlite3.IntegrityError:
-        flash("VIRHE: Tunnus on jo varattu")
-        return render_template("register.html",
-                               filled={"username": username})
+        return render_template(
+            "register.html",
+            filled={"username": username},
+            errors=["Tunnus on jo varattu"]
+        )
 
     flash("Tunnus luotiin. Voit nyt kirjautua sisään")
     return redirect("/login")

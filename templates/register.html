@@ -5,6 +5,17 @@
 {% block content %}
 <h2>Luo tunnus</h2>
 
+{% if errors %}
+<div class="error">
+  <p><strong>Korjaa seuraavat tiedot:</strong></p>
+  <ul>
+    {% for error in errors %}
+    <li>{{ error }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 <form action="/register" method="post">
   <p>
     <label for="username">Käyttäjätunnus</label><br />
@@ -24,4 +35,3 @@
   <input type="submit" value="Luo tunnus" />
 </form>
 {% endblock %}
-
