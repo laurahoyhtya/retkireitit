@@ -12,15 +12,18 @@
 - Käyttäjä valitsee reitille vaikeustason, maastotyypin ja saavutettavuuden.
   Luokittelujen vaihtoehdot on tallennettu tietokantaan.
 - Käyttäjä pystyy lisäämään omiin ja muiden käyttäjien reitteihin
-  retkiraportin, jossa hän arvioi reitin ja kertoo sen kunnosta.
+  retkiraportin, jossa hän antaa arvosanan, valitsee reitin kunnon ja voi
+  kirjoittaa havaintoja.
 - Reitin sivulla näytetään retkiraportit ja arvioiden keskiarvo.
 - Käyttäjä pystyy poistamaan oman retkiraporttinsa.
 
 ## Projektin nykytila
 
-Projekti on edistetty välipalautuksen 3 tasolle. Välipalautuksen 2 arvioija voi
-hyvin keskittyä vain kyseiseen välipalautukseen vaadittuihin toimintoihin:
-käyttäjätunnuksiin, reittien hallintaan, reittilistaan ja hakuun.
+Projekti on edistetty välipalautuksen 3 tasolle.
+
+Välipalautuksesta 2 saadun palautteen perusteella lomakkeiden
+virheilmoituksia on selkeytetty, virhetilanteille on lisätty omat sivut ja
+retkiraportin vapaamuotoiset havainnot on muutettu vapaaehtoisiksi.
 
 Välipalautuksen 3 toiminnot eli käyttäjäsivut, tietokantaan tallennetut
 luokittelut ja retkiraportit on toteutettu. Lopulliseen palautukseen jäävät
@@ -71,19 +74,28 @@ Sovellusta voi käyttää osoitteessa <http://127.0.0.1:5000>.
 
 1. Luo kaksi eri käyttäjätunnusta.
 2. Lisää ensimmäisellä tunnuksella reitti. Valitse jokaisesta luokittelusta
-   vaihtoehto ja kirjoita kuvaukseen tekstiä usealle riville.
+   vaihtoehto ja kuvaile reitin kulku esimerkiksi polkujen, katujen,
+   risteysten tai maamerkkien avulla usealle riville.
 3. Tarkista, että reitti ja sen luokittelut näkyvät reitin sivulla ja että
    kuvauksen rivinvaihdot säilyvät.
-4. Kokeile reitin etsimistä reitin nimellä ja alueella.
-5. Muokkaa reitin tietoja ja luokitteluja.
-6. Lisää reitille retkiraportti, jossa on arvosana, reitin kunto ja havaintoja.
-7. Kirjaudu toisella tunnuksella ja lisää retkiraportti ensimmäisen käyttäjän
-   reitille.
-8. Tarkista reitin sivulta raporttien määrä, arvioiden keskiarvo ja molemmat
+4. Avaa uuden reitin lomake uudelleen ja kokeile lähettää se siten, että nimi,
+   alue, lähtöpaikka ja kuvaus sisältävät vain välilyönnin. Tarkista, että
+   kaikki neljä virheilmoitusta näkyvät samalla kertaa lomakkeen yläpuolella.
+5. Kokeile reitin etsimistä reitin nimellä ja alueella.
+6. Muokkaa reitin tietoja ja luokitteluja.
+7. Lisää reitille retkiraportti, jossa on arvosana ja reitin kunto. Jätä
+   vapaaehtoiset havainnot tyhjiksi.
+8. Kirjaudu toisella tunnuksella ja lisää ensimmäisen käyttäjän reitille
+   retkiraportti, johon kirjoitat myös havaintoja.
+9. Tarkista reitin sivulta raporttien määrä, arvioiden keskiarvo ja molemmat
    retkiraportit.
-9. Avaa kummankin käyttäjän käyttäjäsivu käyttäjänimestä ja tarkista tilastot
-   sekä käyttäjän lisäämät reitit ja retkiraportit.
-10. Tarkista, ettei toisella käyttäjällä näy ensimmäisen käyttäjän reitin
+10. Avaa kummankin käyttäjän käyttäjäsivu käyttäjänimestä ja tarkista tilastot
+    sekä käyttäjän lisäämät reitit ja retkiraportit.
+11. Tarkista, ettei toisella käyttäjällä näy ensimmäisen käyttäjän reitin
     muokkaus- tai poistamislinkkejä.
-11. Poista oma retkiraportti ja tarkista, että se poistuu reitin sivulta.
-12. Kirjaudu takaisin ensimmäisellä tunnuksella ja poista reitti.
+12. Poista oma retkiraportti ja tarkista, että se poistuu reitin sivulta.
+13. Avaa osoite <http://127.0.0.1:5000/route/999999> ja tarkista, että sovellus
+    näyttää oman sivunsa puuttuvalle reitille.
+14. Kirjaudu ulos, avaa osoite <http://127.0.0.1:5000/new_route> ja tarkista,
+    että sovellus näyttää oman sivunsa estetylle toiminnolle.
+15. Kirjaudu takaisin ensimmäisellä tunnuksella ja poista reitti.
