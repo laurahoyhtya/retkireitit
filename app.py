@@ -279,8 +279,8 @@ def create_report():
         error_message = "Anna arvosana väliltä 1–5"
     elif trail_condition not in REPORT_CONDITIONS:
         error_message = "Valitse reitin kunto annetuista vaihtoehdoista"
-    elif not content or len(content) > 2000:
-        error_message = "Raportin tulee olla 1–2000 merkkiä pitkä"
+    elif len(content) > 2000:
+        error_message = "Raportin havaintojen tulee olla enintään 2000 merkkiä pitkät"
 
     if error_message:
         flash("VIRHE: " + error_message)

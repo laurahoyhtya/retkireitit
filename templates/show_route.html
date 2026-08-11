@@ -54,7 +54,9 @@
     Lähettänyt
     <a href="/user/{{ report.user_id }}">{{ report.username }}</a>
   </p>
+  {% if report.content %}
   <p>{{ report.content | show_lines }}</p>
+  {% endif %}
   {% if report.user_id == session.user_id %}
   <p><a href="/remove_report/{{ report.id }}">Poista retkiraportti</a></p>
   {% endif %}
@@ -92,10 +94,9 @@
     </select>
   </p>
   <p>
-    <label for="content">Havainnot reitiltä</label><br />
+    <label for="content">Havainnot reitiltä (vapaaehtoinen)</label><br />
     <textarea id="content" name="content" rows="6" cols="50"
-              maxlength="2000"
-              required>{{ filled_report.get("content", "") }}</textarea>
+              maxlength="2000">{{ filled_report.get("content", "") }}</textarea>
   </p>
   <input type="hidden" name="route_id" value="{{ route.id }}" />
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />

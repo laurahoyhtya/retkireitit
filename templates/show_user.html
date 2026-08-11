@@ -36,7 +36,9 @@
     </a>:
     <strong>{{ report.rating }}/5 · {{ report.trail_condition }}</strong>
   </p>
+  {% if report.content %}
   <p>{{ report.content | show_lines }}</p>
+  {% endif %}
 </article>
 {% endfor %}
 {% else %}
