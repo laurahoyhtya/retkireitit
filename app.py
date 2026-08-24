@@ -1,9 +1,10 @@
+import math
 import re
 import secrets
 import sqlite3
 
 from flask import Flask
-from flask import abort, flash, redirect, render_template, request, session
+from flask import abort, flash, redirect, render_template, request, session, url_for
 import markupsafe
 
 import config
@@ -151,22 +152,54 @@ def not_found(_error):
 
 
 @app.route("/")
-def index():
-    all_routes = routes.get_routes()
-    return render_template("index.html", routes=all_routes)
+@app.route("/<int:page>")
+def index(page=1):
+    page_size = 10
+    route_count = routes.get_route_count()
+    page_count = math.ceil(route_count / page_size)
+    page_count = max(page_count, 1)
+
+    if page < 1:
+        return redirect("/1")
+    if page > page_count:
+        return redirect("/" + str(page_count))
+
+    all_routes = routes.get_routes(page, page_size)
+    return render_template("index.html", routes=all_routes,
+                           page=page, page_count=page_count)
 
 
 @app.route("/find_route")
-def find_route():
+@app.route("/find_route/<int:page>")
+def find_route(page=1):
     query = request.args.get("query", "").strip()
     error_messages = []
+    page_count = 1
+
     if len(query) > 100:
         error_messages.append("Hakusana saa olla enintään 100 merkkiä pitkä")
         results = []
+    elif not query:
+        if page != 1:
+            return redirect("/find_route")
+        results = []
     else:
-        results = routes.find_routes(query) if query else []
+        page_size = 10
+        result_count = routes.get_search_result_count(query)
+        page_count = math.ceil(result_count / page_size)
+        page_count = max(page_count, 1)
+
+        if page < 1:
+            return redirect(url_for("find_route", page=1, query=query))
+        if page > page_count:
+            return redirect(url_for("find_route", page=page_count,
+                                    query=query))
+
+        results = routes.find_routes(query, page, page_size)
+
     return render_template("find_route.html", query=query, results=results,
-                           errors=error_messages)
+                           errors=error_messages, page=page,
+                           page_count=page_count)
 
 
 @app.route("/user/<int:user_id>")

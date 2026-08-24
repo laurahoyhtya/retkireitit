@@ -43,5 +43,21 @@
 {% else %}
 <p>Hakusanalla ei löytynyt reittejä.</p>
 {% endif %}
+
+{% if page_count > 1 %}
+<p class="pagination">
+  {% if page > 1 %}
+  <a href="{{ url_for('find_route', page=page - 1, query=query) }}">
+    &lt;&lt; Edellinen
+  </a>
+  {% endif %}
+  <span>Sivu {{ page }}/{{ page_count }}</span>
+  {% if page < page_count %}
+  <a href="{{ url_for('find_route', page=page + 1, query=query) }}">
+    Seuraava &gt;&gt;
+  </a>
+  {% endif %}
+</p>
+{% endif %}
 {% endif %}
 {% endblock %}

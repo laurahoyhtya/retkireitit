@@ -13,13 +13,21 @@ def get_all_classes():
     return classes
 
 
-def get_routes():
+def get_route_count():
+    sql = "SELECT COUNT(*) route_count FROM routes"
+    return db.query(sql)[0]["route_count"]
+
+
+def get_routes(page, page_size):
     sql = """SELECT r.id, r.name, r.area, r.length_km,
                     u.id user_id, u.username
              FROM routes r, users u
              WHERE r.user_id = u.id
-             ORDER BY r.id DESC"""
-    return db.query(sql)
+             ORDER BY r.id DESC
+             LIMIT ? OFFSET ?"""
+    limit = page_size
+    offset = page_size * (page - 1)
+    return db.query(sql, [limit, offset])
 
 
 def get_route(route_id):
@@ -93,12 +101,23 @@ def remove_route(route_id):
     db.execute(sql, [route_id])
 
 
-def find_routes(query):
+def get_search_result_count(query):
+    sql = """SELECT COUNT(*) result_count
+             FROM routes
+             WHERE name LIKE ? OR area LIKE ?"""
+    like = "%" + query + "%"
+    return db.query(sql, [like, like])[0]["result_count"]
+
+
+def find_routes(query, page, page_size):
     sql = """SELECT r.id, r.name, r.area, r.length_km,
                     u.id user_id, u.username
              FROM routes r, users u
              WHERE r.user_id = u.id AND
                    (r.name LIKE ? OR r.area LIKE ?)
-             ORDER BY r.id DESC"""
+             ORDER BY r.id DESC
+             LIMIT ? OFFSET ?"""
     like = "%" + query + "%"
-    return db.query(sql, [like, like])
+    limit = page_size
+    offset = page_size * (page - 1)
+    return db.query(sql, [like, like, limit, offset])

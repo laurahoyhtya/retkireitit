@@ -65,6 +65,13 @@ a {
   margin: 0.25em 0;
 }
 
+.pagination {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: center;
+}
+
 .info {
   padding: 0.7em;
   border: 1px solid #527864;
