@@ -36,3 +36,7 @@ CREATE TABLE trip_reports (
     trail_condition TEXT,
     content TEXT
 );
+
+CREATE INDEX idx_routes_user_id ON routes (user_id);
+CREATE INDEX idx_trip_reports_route_id ON trip_reports (route_id);
+CREATE INDEX idx_trip_reports_user_id ON trip_reports (user_id);
