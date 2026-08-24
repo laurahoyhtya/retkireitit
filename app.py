@@ -37,6 +37,32 @@ def get_selected_class_ids():
             if entry.isdigit()]
 
 
+def validate_route_classes(all_classes):
+    selected_classes = request.form.getlist("classes")
+    error_message = (
+        "Valitse yksi annetuista vaihtoehdoista jokaisesta luokittelusta"
+    )
+
+    if len(selected_classes) != len(all_classes):
+        return None, [error_message]
+
+    valid_classes = {}
+    for class_title, options in all_classes.items():
+        for option in options:
+            valid_classes[str(option["id"])] = class_title
+
+    if any(entry not in valid_classes for entry in selected_classes):
+        return None, [error_message]
+
+    selected_titles = [valid_classes[entry] for entry in selected_classes]
+    if (len(set(selected_classes)) != len(selected_classes) or
+            len(set(selected_titles)) != len(selected_titles)):
+        return None, [error_message]
+
+    class_ids = [int(entry) for entry in selected_classes]
+    return class_ids, []
+
+
 def get_route_form_data(all_classes):
     name = request.form["name"].strip()
     area = request.form["area"].strip()
@@ -66,27 +92,8 @@ def get_route_form_data(all_classes):
     if not description or len(description) > 5000:
         error_messages.append("Kuvauksen tulee olla 1–5000 merkkiä pitkä")
 
-    selected_classes = request.form.getlist("classes")
-    class_ids = None
-    if len(selected_classes) != len(all_classes):
-        error_messages.append(
-            "Valitse yksi vaihtoehto jokaisesta luokittelusta"
-        )
-    else:
-        valid_classes = {}
-        for class_title, options in all_classes.items():
-            for option in options:
-                valid_classes[str(option["id"])] = class_title
-
-        if any(entry not in valid_classes for entry in selected_classes):
-            abort(403)
-
-        selected_titles = [valid_classes[entry]
-                           for entry in selected_classes]
-        if (len(set(selected_classes)) != len(selected_classes) or
-                len(set(selected_titles)) != len(selected_titles)):
-            abort(403)
-        class_ids = [int(entry) for entry in selected_classes]
+    class_ids, class_errors = validate_route_classes(all_classes)
+    error_messages += class_errors
 
     data = {
         "name": name,
@@ -143,10 +150,14 @@ def index():
 @app.route("/find_route")
 def find_route():
     query = request.args.get("query", "").strip()
+    error_messages = []
     if len(query) > 100:
-        abort(403)
-    results = routes.find_routes(query) if query else []
-    return render_template("find_route.html", query=query, results=results)
+        error_messages.append("Hakusana saa olla enintään 100 merkkiä pitkä")
+        results = []
+    else:
+        results = routes.find_routes(query) if query else []
+    return render_template("find_route.html", query=query, results=results,
+                           errors=error_messages)
 
 
 @app.route("/user/<int:user_id>")

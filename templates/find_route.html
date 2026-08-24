@@ -5,6 +5,17 @@
 {% block content %}
 <h2>Hae reittejä</h2>
 
+{% if errors %}
+<div class="error">
+  <p><strong>Korjaa seuraavat tiedot:</strong></p>
+  <ul>
+    {% for error in errors %}
+    <li>{{ error }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 <form action="/find_route" method="get">
   <p>
     <label for="query">Reitin nimi tai alue</label><br />
