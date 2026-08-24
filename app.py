@@ -32,6 +32,15 @@ def check_csrf():
         abort(403)
 
 
+def require_route_owner(route_id):
+    route = routes.get_route(route_id)
+    if not route:
+        abort(404)
+    if route["user_id"] != session["user_id"]:
+        abort(403)
+    return route
+
+
 def get_selected_class_ids():
     return [int(entry) for entry in request.form.getlist("classes")
             if entry.isdigit()]
@@ -212,11 +221,7 @@ def create_route():
 @app.route("/edit_route/<int:route_id>")
 def edit_route(route_id):
     require_login()
-    route = routes.get_route(route_id)
-    if not route:
-        abort(404)
-    if route["user_id"] != session["user_id"]:
-        abort(403)
+    route = require_route_owner(route_id)
 
     all_classes = routes.get_all_classes()
     selected_class_ids = routes.get_class_ids(route_id)
@@ -232,11 +237,7 @@ def update_route():
     check_csrf()
 
     route_id = request.form["route_id"]
-    route = routes.get_route(route_id)
-    if not route:
-        abort(404)
-    if route["user_id"] != session["user_id"]:
-        abort(403)
+    require_route_owner(route_id)
 
     all_classes = routes.get_all_classes()
     data, class_ids, error_messages = get_route_form_data(all_classes)
@@ -259,11 +260,7 @@ def update_route():
 def remove_route(route_id):
     require_login()
 
-    route = routes.get_route(route_id)
-    if not route:
-        abort(404)
-    if route["user_id"] != session["user_id"]:
-        abort(403)
+    route = require_route_owner(route_id)
 
     if request.method == "GET":
         return render_template("remove_route.html", route=route)
