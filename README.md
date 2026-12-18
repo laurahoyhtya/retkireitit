@@ -160,3 +160,7 @@ Tarkastuksen voi toistaa virtuaaliympäristössä komennoilla:
 python3 -m pip install pylint==4.0.7
 python3 -m pylint *.py
 ```
+
+## Sovellus verkossa
+
+[Retkireitit Renderissä](https://retkireitit.onrender.com/)
